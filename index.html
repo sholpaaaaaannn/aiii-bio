@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8">
+<title>AI Биология тесті</title>
+
+<style>
+body { font-family: Arial; background: #e8f5e9; text-align: center; }
+.quiz { background: white; padding: 20px; margin: 40px auto; width: 60%; border-radius: 12px; }
+button { padding: 10px 20px; margin: 10px; font-size: 16px; }
+#timer { font-size: 22px; color: red; margin-bottom: 15px; }
+#result { font-size: 20px; margin-top: 20px; }
+#aiHelp { margin-top: 15px; color: #2e7d32; font-weight: bold; }
+input[type="text"] { padding: 8px; width: 60%; margin-bottom: 10px; }
+</style>
+
+</head>
+<body>
+
+<div class="quiz">
+
+<h2>🧪 AI Биология тесті</h2>
+
+<input type="text" id="studentName" placeholder="Атыңды жаз">
+
+<div id="timer">Қалған уақыт: 01:00</div>
+
+<!-- СҰРАҚТАР -->
+
+<p>1. Жасушаның энергия өндіретін органоиды:</p>
+<input type="radio" name="q1" value="A"> Ядро<br>
+<input type="radio" name="q1" value="B"> Рибосома<br>
+<input type="radio" name="q1" value="C"> Митохондрия<br>
+<input type="radio" name="q1" value="D"> Лизосома<br>
+
+<p>2. ДНҚ қызметі:</p>
+<input type="radio" name="q2" value="A"> Ақпарат сақтау<br>
+<input type="radio" name="q2" value="B"> Энергия өндіру<br>
+<input type="radio" name="q2" value="C"> Қорғаныс<br>
+<input type="radio" name="q2" value="D"> Қозғалыс<br>
+
+<p>3. Фотосинтез қайда жүреді?</p>
+<input type="radio" name="q3" value="A"> Ядро<br>
+<input type="radio" name="q3" value="B"> Хлоропласт<br>
+<input type="radio" name="q3" value="C"> Митохондрия<br>
+<input type="radio" name="q3" value="D"> Вакуоль<br>
+
+<p>4. Қан тобы неге байланысты?</p>
+<input type="radio" name="q4" value="A"> Гендер<br>
+<input type="radio" name="q4" value="B"> Тамақ<br>
+<input type="radio" name="q4" value="C"> Жас<br>
+<input type="radio" name="q4" value="D"> Ауа райы<br>
+
+<p>5. Ең кіші құрылым:</p>
+<input type="radio" name="q5" value="A"> Ұлпа<br>
+<input type="radio" name="q5" value="B"> Мүше<br>
+<input type="radio" name="q5" value="C"> Жасуша<br>
+<input type="radio" name="q5" value="D"> Жүйе<br>
+
+<!-- БАТЫРМАЛАР -->
+
+<button onclick="checkAnswers()">Нәтиже көру</button>
+<button onclick="askAI()">🤖 AI көмек</button>
+<button onclick="resetQuiz()">🔄 Қайта тапсыру</button>
+
+<p id="result"></p>
+<p id="aiHelp"></p>
+
+</div>
+
+<script>
+
+let time = 60;
+let countdown;
+
+// Таймер бастау
+function startTimer(){
+    clearInterval(countdown);
+    time = 60;
+
+    countdown = setInterval(function() {
+        let minutes = Math.floor(time / 60);
+        let seconds = time % 60;
+
+        document.getElementById("timer").innerText =
+        "Қалған уақыт: " +
+        String(minutes).padStart(2, '0') + ":" +
+        String(seconds).padStart(2, '0');
+
+        time--;
+
+        if(time < 0){
+            clearInterval(countdown);
+            checkAnswers();
+        }
+    }, 1000);
+}
+
+startTimer();
+
+// ТЕКСЕРУ
+function checkAnswers(){
+
+let name = document.getElementById("studentName").value || "Аноним";
+
+let score = 0;
+let total = 5;
+
+if(document.querySelector('input[name="q1"]:checked')?.value=="C") score++;
+if(document.querySelector('input[name="q2"]:checked')?.value=="A") score++;
+if(document.querySelector('input[name="q3"]:checked')?.value=="B") score++;
+if(document.querySelector('input[name="q4"]:checked')?.value=="A") score++;
+if(document.querySelector('input[name="q5"]:checked')?.value=="C") score++;
+
+let percent = Math.round((score / total) * 100);
+
+let grade = "";
+if(percent >= 90) grade = "Өте жақсы 🎉";
+else if(percent >= 70) grade = "Жақсы 👍";
+else if(percent >= 50) grade = "Қанағаттанарлық 🙂";
+else grade = "Қайталау қажет 📚";
+
+// сақтау
+localStorage.setItem("lastResult", JSON.stringify({
+    name, score, percent
+}));
+
+document.getElementById("result").innerHTML =
+"👤 Оқушы: " + name + "<br>" +
+"Дұрыс жауап: " + score + "/" + total + "<br>" +
+"Пайыз: " + percent + "%<br>" +
+"Баға: " + grade;
+
+}
+
+// 🤖 AI КӨМЕКШІ
+function askAI(){
+
+let explanations = `
+1️⃣ Митохондрия – энергия өндіреді (АТФ)  
+2️⃣ ДНҚ – генетикалық ақпарат сақтайды  
+3️⃣ Фотосинтез – хлоропластта жүреді  
+4️⃣ Қан тобы – гендерге байланысты  
+5️⃣ Ең кіші құрылым – жасуша  
+`;
+
+document.getElementById("aiHelp").innerText = explanations;
+
+}
+
+// 🔄 ҚАЙТА ТАПСЫРУ
+function resetQuiz(){
+
+// таңдауларды тазалау
+document.querySelectorAll('input[type="radio"]').forEach(el => el.checked = false);
+
+// мәтіндерді тазалау
+document.getElementById("result").innerHTML = "";
+document.getElementById("aiHelp").innerHTML = "";
+
+// таймер қайта бастау
+startTimer();
+
+}
+
+</script>
+
+</body>
+</html>
